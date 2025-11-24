@@ -59,8 +59,8 @@ class MinesweeperEnv(gym.Env):
         # self.num_current_flags = 0
 
         self.step_efficiency_bonus = 0.5
-        self.R_win = 15.0
-        self.R_mine_hit = -5
+        self.R_win = 100 # 15.0
+        self.R_mine_hit = -20 # -5
         self.R_safe_reveal = 0
         self.step_penalty = 0
         self.exceed_flags = -10
