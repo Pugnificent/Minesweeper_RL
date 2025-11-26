@@ -35,48 +35,27 @@ class DQN(nn.Module):
     def __init__(self, input_channels=10, board_size=8, output_dim=64):
         
         super().__init__()
-        # # Convolutional layer
-        # self.conv1 = nn.Conv2d(in_channels=input_channels, out_channels=64, kernel_size=3, padding=1)
-        # self.conv2 = nn.Conv2d(in_channels=64, out_channels=64, kernel_size=3, padding=1)
-        # self.conv3 = nn.Conv2d(in_channels=64, out_channels=64, kernel_size=3, padding=1)
-
-        # # Flattened conv output: 64 * 8 * 8 = 4096
-        # conv_output_dim = 64 * board_size * board_size
-
-        # # Fully connected layers
-        # self.fc1 = nn.Linear(conv_output_dim, 256)
-        # self.fc2 = nn.Linear(256, 256)
-        # self.fc3 = nn.Linear(256, output_dim)
         self.conv1 = self.ConvModule(in_channels=input_channels, out_channels=64, kernel_size=3, padding=1)
         self.convs = nn.Sequential(*[self.ConvModule(in_channels=64, out_channels=64, kernel_size=3, padding=1) for _ in range(3)])
         self.out_conv = nn.Conv2d(in_channels=64, out_channels=output_dim, kernel_size=3, padding=1)
         self.pool = nn.AdaptiveAvgPool2d((1,1))
-        # self.fc = nn.Sequential(nn.Linear(output_dim, 256), nn.ReLU(), nn.Linear(256, output_dim))
-        print(f"Initialized CNN DQN with input shape ({input_channels}, {board_size}, {board_size}) → output_dim={output_dim}")
 
-        # # Simple model
-        # self.layers = nn.Sequential(
-        #     nn.Linear(input_dim, fc1_nodes),
-        #     nn.ReLU(),
-        #     nn.Linear(fc1_nodes, fc1_nodes // 2),
-        #     nn.ReLU(),
-        #     nn.Linear(fc1_nodes // 2, output_dim)
-        # )
+        # Fully connected layers
+        fc_input_dim = output_dim
+        hidden_dim = 256
+
+        self.fc1 = nn.Linear(fc_input_dim, hidden_dim)
+
+        self.fc2 = nn.Linear(hidden_dim, hidden_dim)
+
+        self.final_fc = nn.Linear(hidden_dim, output_dim)
+
+        print(f"Initialized CNN DQN with input shape ({input_channels}, {board_size}, {board_size}) → output_dim={output_dim}")
 
         #print(f"input_dim: {input_dim}, output_dim: {output_dim}, fc1_nodes: {fc1_nodes}")
 
     def forward(self, x):
-        # # Expecting input shape: (batch_size, input_channels, height, width)
-        # x = F.relu(self.conv1(x))
-        # x = F.relu(self.conv2(x))
-        # x = F.relu(self.conv3(x))
 
-        # x = x.view(x.size(0), -1)  # flatten
-
-        # x = F.relu(self.fc1(x))
-        # x = F.relu(self.fc2(x))
-        # x = self.fc3(x)
-        # print('input shape', x.shape)
         x = self.conv1(x)
         x = F.relu(x)
         # print('after conv1 shape', x.shape)
@@ -91,9 +70,16 @@ class DQN(nn.Module):
         x = self.pool(x)
         # print('pooled shape', x.shape)
         x = x.view(x.size(0), -1)
-        # x = F.softmax(x, dim=1)
-        # print('return shape', x.shape)
-        # print()
+
+
+        x = self.fc1(x)
+        x = F.relu(x)
+
+        x = self.fc2(x)
+        x = F.relu(x)
+
+        x = self.final_fc(x)
+
         return x
 
         #return self.layers(x)
@@ -119,7 +105,8 @@ class ReplayMemory:
 
 
 class DQNAgent(BaseAgent):
-    def __init__(self, config_name="minesweeper1", config_path=os.path.join(os.path.dirname(__file__), "config.yaml")):
+    def __init__(self, config_name="minesweeper_small", config_path=os.path.join(os.path.dirname(__file__), "minesweeper_small.yaml")):
+        
         super().__init__()
         with open(config_path, "r") as f:
             all_configs = yaml.safe_load(f)
@@ -511,8 +498,10 @@ class DQNAgent(BaseAgent):
                         parts = last_line.strip().split(",")
                         if parts and parts[0].isdigit():
                             start_episode = int(parts[0]) + 1
-                            epsilon = float(parts[3])
-                            self.epsilon = epsilon  # continue epsilon decay
+
+                            # TODO: Continue epsilon or not
+                            # epsilon = float(parts[3])
+                            # self.epsilon = epsilon  # continue epsilon decay
             except Exception as e:
                 print(f"Warning: could not read last episode from log ({e}). Starting from 1.")
         else:
@@ -548,6 +537,10 @@ class DQNAgent(BaseAgent):
 
                     # 💥 Interact with environment
                     next_obs, reward, terminated, truncated, info = env.step(action)
+
+                    # TODO: Delete print the board
+                    # print(np.array(next_obs["board"]))
+
                     reward = np.clip(reward, -1, 1)
                     done = terminated or truncated
                     total_reward += reward
