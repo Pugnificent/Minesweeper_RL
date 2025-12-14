@@ -69,3 +69,18 @@ To train the DQNAgent, you can run:
 ```bash
 python -m models.dqn_agent.dqn_agent --episodes 100
 ```
+
+Similarly, to train the DQN_CNN_Agent, you can run:
+```bash
+python -m models.dqn_cnn_agent.dqn_cnn_agent --episodes 100
+```
+
+Common outputs:
+- A saved model checkpoint (.pth)
+- A CSV of training states (loss, reward, epsilon, steps)
+
+## Evaluate a Saved Model
+To evaluate a saved model, you can run:
+```bash
+python -m evaluation.evaluate
+```
