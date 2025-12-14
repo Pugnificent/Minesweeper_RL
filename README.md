@@ -30,6 +30,7 @@ minesweeper-rl/
 |   |   ├── dqn_cnn_agent.py            # DQN_CNN_Agent(BaseAgent)
 |   |   ├── minesweeper_small.yaml      # Custom Configuration
 │   └── registry.py                     # Auto-discovery / loading of available models
+│   └── saved_models.py                 # Stores the .pth for models and conv_weights
 
 ├── evaluation/              # Code for running and comparing models
 │   ├── evaluate.py
@@ -105,5 +106,6 @@ To evaluate a saved model, you can run:
 ```bash
 python -m evaluation.evaluate
 ```
+
 
 
