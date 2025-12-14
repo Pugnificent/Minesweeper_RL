@@ -76,7 +76,7 @@ python -m models.dqn_cnn_agent.dqn_cnn_agent --episodes 100
 ```
 Note - for running DQN_CNN_Agent, you will need to uncomment code blocks depending on what board size is being trained.
 ```bash
-        # # 4x4 Board, 2 Mines Training 
+        # # 4x4 Board, 3 Mines Training 
         # print("Training 4x4 Board")
         # agent.train_for_episodes(env, num_episodes=args.episodes, save_path=args.save_path)
         # agent.save_conv_layers("models/saved_models/conv_4x4.pth")
@@ -105,4 +105,5 @@ To evaluate a saved model, you can run:
 ```bash
 python -m evaluation.evaluate
 ```
+
 
