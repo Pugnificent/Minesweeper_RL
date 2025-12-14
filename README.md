@@ -74,13 +74,35 @@ Similarly, to train the DQN_CNN_Agent, you can run:
 ```bash
 python -m models.dqn_cnn_agent.dqn_cnn_agent --episodes 100
 ```
+Note - for running DQN_CNN_Agent, you will need to uncomment code blocks depending on what board size is being trained.
+```bash
+        # # 4x4 Board, 2 Mines Training 
+        # print("Training 4x4 Board")
+        # agent.train_for_episodes(env, num_episodes=args.episodes, save_path=args.save_path)
+        # agent.save_conv_layers("models/saved_models/conv_4x4.pth")
+
+        # # 5x5 Board, 4 Mines Training 
+        # print("Training 5x5 Board")
+        # agent.load_conv_layers(path="models/saved_models/conv_4x4.pth")
+        # agent.train_for_episodes(env, num_episodes=args.episodes, save_path=args.save_path)
+        # agent.save_conv_layers("models/saved_models/conv_5x5.pth")
+        
+        # # 6x6 Board, 5 Mines Training 
+        print("Training 6x6 Board")
+        agent.load_conv_layers(path="models/saved_models/conv_5x5.pth")
+        agent.train_for_episodes(env, num_episodes=args.episodes, save_path=args.save_path)
+        agent.save_conv_layers("models/saved_models/conv_6x6.pth")
+```
+This ensures the correct conv_weights.pth is saved and loaded. 
 
 Common outputs:
 - A saved model checkpoint (.pth)
 - A CSV of training states (loss, reward, epsilon, steps)
+- For DQN_CNN with Transfer Learning: convolutional weights are saved and loaded between board size increases. 
 
 ## Evaluate a Saved Model
 To evaluate a saved model, you can run:
 ```bash
 python -m evaluation.evaluate
 ```
+
