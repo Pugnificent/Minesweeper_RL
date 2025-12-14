@@ -1,8 +1,8 @@
 # 🧠 Minesweeper Reinforcement Learning Project
 
-Welcome! This is a collaborative project to build a Minesweeper environment, train reinforcement learning (RL) agents, and explore how well AI can learn to solve this classic puzzle.
-
-📄 [View the full Minesweeper Reinforcement Learning Project Overview](https://docs.google.com/document/d/1jdRhviiIQ986OaboEAeS_cUuFSDCpg6NrCot_lp6pD8/edit?usp=sharing)
+This project trains and evaluates reinforcement learning agents to play Minesweeper.
+This project includes a Minesweeper environment (Gymnasium-style) and a Deep Q-Network (DQN) agent with a CNN backbone.
+The original project environment can be found here: https://github.com/markov-labs/RL-Minesweeper
 
 
 ## 📐 Project Structure
@@ -21,13 +21,15 @@ minesweeper-rl/
 │   ├── app.py               # Flask app (serves game + API for model interaction)
 │   └── api.py               # Defines REST endpoints (e.g., /new_game, /step, /state)
 
-├── models/                  # Folder for RL agents
-│   ├── base_agent.py        # BaseAgent class (standard API: act(), observe(), train())
-│   ├── your_model/          # Example custom agent
-│   │   ├── agent.py         # YourAgent(BaseAgent)
-│   │   └── config.yaml      # Any custom config
-│   ├── ...others can add folders...
-│   └── registry.py          # Auto-discovery / loading of available models
+├── models/                             # Folder for RL agents
+│   ├── base_agent.py                   # BaseAgent class (standard API: act(), observe(), train())
+│   ├── dqn_agent/                      # DQN + CNN Agent
+│   │   ├── dqn_agent.py                # DQNAgent(BaseAgent)
+│   │   └── minesweeper_small.yaml      # Custom Configuration
+│   ├── dqn_cnn_agent                   # DQN + CNN Agent with Transfer Learning
+|   |   ├── dqn_cnn_agent.py            # DQN_CNN_Agent(BaseAgent)
+|   |   ├── minesweeper_small.yaml      # Custom Configuration
+│   └── registry.py                     # Auto-discovery / loading of available models
 
 ├── evaluation/              # Code for running and comparing models
 │   ├── evaluate.py
@@ -48,66 +50,22 @@ minesweeper-rl/
 └── setup.py                 # Optional: make it pip-installable as a package
 ```
 
----
+## Installation
 
-## 🚦 Project Phases
+```bash
+python -m venv .venv
+# Windows: 
+source venv/scripts/activate
+# macOS/Linux
+source .venv/bin/activate
 
-### Phase 1: Build the Game (Collaborative)
-- Core game logic
-- Local web interface (Flask or other)
-- API endpoints for agents and human play
+pip install -r requirements.txt
 
-### Phase 2: Train and Submit Models
-- Add models in `models/your_model_name/`
-- Inherit from `BaseAgent` to ensure compatibility
-- Submit models for evaluation
-
----
-
-## 🔧 BaseAgent API
-
-```python
-class BaseAgent:
-    def __init__(self, config=None):
-        ...
-
-    def act(self, observation):
-        """Return action given the current observation."""
-        pass
-
-    def observe(self, transition):
-        """Optional: Store (s, a, r, s') tuples for learning."""
-        pass
-
-    def train(self):
-        """Train the model on stored experiences (if applicable)."""
-        pass
 ```
 
----
+## Quick Start
+To train the DQNAgent, you can run:
 
-## 📋 Contributing
-
-- Everyone contributes to the backend and frontend in Phase 1
-- In Phase 2, fork the repo or add new agents in the `models/` directory
-- Use PRs to share your models or improvements
-
----
-
-## 📈 Evaluation
-
-We will compare models based on:
-- Win rate
-- Efficiency (avg. moves per win)
-- Generalization to new board sizes
-
-Optionally, submit to a leaderboard.
-
----
-
-## 📞 Questions or Ideas?
-Open an issue or start a discussion! Let's build something cool together.
-
----
-
-Ready to play Minesweeper with AI? Let’s go! 🚀
+```bash
+python -m models.dqn_agent.dqn_agent --episodes 100
+```
