@@ -52,23 +52,21 @@ class DQN(nn.Module):
 
         print(f"Initialized CNN DQN with input shape ({input_channels}, {board_size}, {board_size}) → output_dim={output_dim}")
 
-        #print(f"input_dim: {input_dim}, output_dim: {output_dim}, fc1_nodes: {fc1_nodes}")
-
     def forward(self, x):
 
         x = self.conv1(x)
         x = F.relu(x)
-        # print('after conv1 shape', x.shape)
+
         for layer in self.convs:
             residual = x
             x = layer(x)
-            # print(residual.shape, x.shape)
+
             x = x + residual
-        # print('after conv layers shape', x.shape)
+
         x = self.out_conv(x)
-        # print('conv output shape', x.shape)
+ 
         x = self.pool(x)
-        # print('pooled shape', x.shape)
+
         x = x.view(x.size(0), -1)
 
 
@@ -82,7 +80,6 @@ class DQN(nn.Module):
 
         return x
 
-        #return self.layers(x)
     
 class ReplayMemory:
     # Replay buffer
@@ -174,29 +171,6 @@ class DQNAgent(BaseAgent):
             print(f"⚠️ No pretrained model found at {model_path}. Starting fresh.")
             self.model_loaded = False
 
-    # def encode_board(self, board: np.ndarray) -> torch.Tensor:
-    #     """
-    #     One-hot encode the Minesweeper board into shape (10, H, W).
-    #     Encoding scheme (example):
-    #     0: hidden, 1–8: numbers, 9: mine, F: flag
-    #     """
-    #     H, W = board.shape
-    #     tensor = torch.zeros((10, H, W), dtype=torch.float32)
-
-    #     for r in range(H):
-    #         for c in range(W):
-    #             cell = board[r][c]
-    #             if cell == "F" or cell == -2 or cell == -4:        # Flag
-    #                 tensor[9, r, c] = 1.0
-    #             elif cell is None or cell == -3:     # Hidden
-    #                 tensor[0, r, c] = 1.0
-    #             elif isinstance(cell, (int, np.integer)) and 1 <= cell <= 8:
-    #                 tensor[cell, r, c] = 1.0
-    #             elif cell == "M" or cell == -1:      # Mine (if visible)
-    #                 tensor[9, r, c] = 1.0
-    #             else:                  # Safe empty revealed (0)
-    #                 tensor[0, r, c] = 1.0
-    #     return tensor
 
     def encode_board(self, board: np.ndarray) -> torch.Tensor:
         """
@@ -291,56 +265,33 @@ class DQNAgent(BaseAgent):
 
         # Act the same as random agent 
         if random.random() < self.epsilon:
-            # print("Entering random action in act function of DQNAgent")
             board = np.array(observation["board"])
-            # print("Board state in act function of DQNAgent:", board)
-            # print("Board type in act function of DQNAgent:", type(board))
-            # height = len(board)
-            # print("Board height in act function of DQNAgent:", height)
-            # width = len(board[0]) if board else 0
 
             height, width = board.shape[:2]
-            #print("Board height and width in act function of DQNAgent:", height, width)
-            #print("type of height and width:", type(height), type(width))
 
-            # Find all unrevealed and unflagged tiles
-            # candidates = []
-            # print(board)
-            # for r in range(height):
-            #     for c in range(width):
-            #         cell = board[r][c]
-            #         if cell == -3 or cell == "F":
-            #             if cell == -3:
-            #                 candidates.append((r, c))
-            # print(board)
             candidates = np.argwhere((board == -3) | (board == None)).tolist()
-            # print(candidates)
-            
-            # print("Candidates for random action in act function of DQNAgent:", candidates)
 
             if not candidates:
                 return (0, 0, "reveal")  # fallback
 
             row, col = random.choice(candidates)
 
-            # action = random.choice(["reveal", "flag"])
             if self.enable_flagging:
                 action = random.choice([0, 1])
             else:
                 action = 0  # only reveal
-            # print("Random action chosen:", (row, col, action))
+
             return (row, col, action)
         # Otherwise, act on policy
         else:
-            # print("Entering policy action in act function of DQNAgent")
+
             board = np.array(observation["board"])
             state_tensor = self.encode_board(board).unsqueeze(0).to(self.device)  # shape (1,10,8,8)
 
 
             with torch.no_grad():
                 q_values = self.policy_net(state_tensor)
-            # print(q_values)
-            # action_idx = q_values.argmax().item()
+
             board_np = np.array(observation["board"])
             mask = self.get_action_mask(board_np)
 
@@ -350,16 +301,7 @@ class DQNAgent(BaseAgent):
             q_masked = np.where(mask, q, -1e9)
 
             action_idx = int(np.argmax(q_masked))
-            # print(action_idx)
 
-            # Decode index
-            # if self.enable_flagging:
-            #     cell_idx = action_idx // 2
-            #     row, col = divmod(cell_idx, self.width)
-            #     action_type = "reveal" if action_idx % 2 == 0 else "flag"
-            # else:
-            #     row, col = divmod(action_idx, self.width)
-            #     action_type = "reveal"
             if self.enable_flagging:
                 cell_idx = action_idx // 2
                 row, col = divmod(cell_idx, self.width)
@@ -416,8 +358,6 @@ class DQNAgent(BaseAgent):
 
         # Compute Q values
         model_outputs = self.policy_net(states)
-        # print("output shapes:")
-        # print(model_outputs.shape)
         q_values = self.policy_net(states).gather(1, action_indices)
         next_q_values = self.target_net(next_states).max(1)[0].detach()
         next_q_values = next_q_values.clamp(-1, 1)
@@ -434,12 +374,6 @@ class DQNAgent(BaseAgent):
         self.epsilon = max(self.epsilon_min, self.epsilon * self.epsilon_decay)
         self.steps_done += 1
 
-        # print(f"Training step completed. Loss: {loss.item():.4f}, Epsilon: {self.epsilon:.4f}")
-
-        # Sync target network
-        # if self.steps_done % self.sync_rate == 0:
-        #     print("Updating target network.")
-        #     self.target_net.load_state_dict(self.policy_net.state_dict())
         for param, target_param in zip(self.policy_net.parameters(), self.target_net.parameters()):
             target_param.data.copy_(self.tau * param.data + (1 - self.tau) * target_param.data)
         return loss.item()
@@ -482,7 +416,7 @@ class DQNAgent(BaseAgent):
         """
         os.makedirs(os.path.dirname(save_path), exist_ok=True)
 
-        # ✅ CSV path inside models/dqn_agent/
+        # CSV path inside models/dqn_agent/
         csv_path = os.path.join(os.path.dirname(__file__), "training_data.csv")
         print(f"Logging training data to: {csv_path}")
 
@@ -531,15 +465,12 @@ class DQNAgent(BaseAgent):
                 ep_length = 0
 
                 while not done:
-                    # 🎯 Choose an action
+                    # Choose an action
                     action = self.act(state)
                     ep_length += 1
 
-                    # 💥 Interact with environment
+                    # Interact with environment
                     next_obs, reward, terminated, truncated, info = env.step(action)
-
-                    # TODO: Delete print the board
-                    # print(np.array(next_obs["board"]))
 
                     reward = np.clip(reward, -1, 1)
                     done = terminated or truncated
@@ -562,7 +493,7 @@ class DQNAgent(BaseAgent):
                 avg_loss = np.mean(losses) if losses else 0.0
                 elapsed = time.perf_counter() - start_time
 
-                # 🧾 Add to log buffer
+                # Add to log buffer
                 log_buffer.append([episode, total_reward, avg_loss, self.epsilon, ep_length, elapsed])
 
                 # Periodically flush to disk
@@ -580,16 +511,16 @@ class DQNAgent(BaseAgent):
                     print(f"✅ Model checkpoint saved to {save_path} at episode {episode}")
 
         finally:
-            # 💾 Always flush remaining logs
+            # Always flush remaining logs
             if log_buffer:
                 with open(csv_path, mode="a", newline="") as file:
                     writer = csv.writer(file)
                     writer.writerows(log_buffer)
-            print(f"✅ Logs saved to {csv_path}")
+            print(f"Logs saved to {csv_path}")
 
             # 💾 Save model
             torch.save(self.policy_net.state_dict(), save_path)
-            print(f"✅ Model saved to {save_path}")
+            print(f"Model saved to {save_path}")
 
 
     def save(self, path: str):
@@ -618,9 +549,6 @@ if __name__ == "__main__":
 
     render_mode = "human" if args.render else None
 
-    # TODO: Adjust environment parameters as needed
-    # env = MinesweeperEnv(board_size=(8, 8), num_mines=10, render_mode=render_mode)
-    # agent = DQNAgent(config_name="minesweeper1")
     import os
 
     config_path = os.path.join(os.path.dirname(__file__), "minesweeper_small.yaml")
