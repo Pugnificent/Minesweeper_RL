@@ -65,6 +65,8 @@ pip install -r requirements.txt
 ```
 
 ## Quick Start
+Ensure that the path to access each agent is setup correctly. Move the .yaml and .py files directly under models, such that it isn't nested. 
+
 To train the DQNAgent, you can run:
 
 ```bash
@@ -106,6 +108,7 @@ To evaluate a saved model, you can run:
 ```bash
 python -m evaluation.evaluate
 ```
+
 
 
 
