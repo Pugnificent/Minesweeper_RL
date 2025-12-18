@@ -1,0 +1,19 @@
+minesweeper_small:
+  discount_factor_g: 0.90 # 0.99 for previous training
+
+  env_make_params:
+    board: # 1/10 - 1/7 of the board
+      height: 6
+      num_mines: 5
+      width: 6
+
+  epsilon_decay: 0.999999
+  epsilon_init: 0.25
+  epsilon_min: 0.10
+
+  fc1_nodes: 64
+  learning_rate_a: 0.00025
+  mini_batch_size: 64
+  network_sync_rate: 1000
+  replay_memory_size: 250000
+  enable_flagging: False 
